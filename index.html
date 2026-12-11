@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#090d16" />
+  <title>CSS Studio 12 • Đấu Trường Tin Học QR</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- QRCode & Confetti CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <!-- Tệp CSS riêng -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">CSS</div>
+        <div class="brand-text">
+          <h1>CSS Studio 12</h1>
+          <span>Bài 13 • Khái niệm & Vai trò của CSS</span>
+        </div>
+      </div>
+
+      <nav class="mode-switch" aria-label="Chuyển chế độ">
+        <button id="btnModeStudent" class="tab-btn active" type="button">Học sinh</button>
+        <button id="btnModeTeacher" class="tab-btn" type="button">Giáo viên & QR</button>
+      </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-container">
+      <!-- ================= VIEW: STUDENT ================= -->
+      <section id="viewStudent" class="view-section active">
+        <!-- Step 1: Join Screen -->
+        <div id="studentJoinCard" class="card glass-card">
+          <div class="pill-tag">TIN HỌC 12 • KẾT NỐI TRI THỨC</div>
+          <h2 class="hero-title">Đấu Trường Tốc Độ CSS</h2>
+          <p class="hero-sub">
+            Hoàn thành <strong>7 câu hỏi</strong> về CSS nhanh và chính xác nhất để ghi tên lên Bảng Vàng của lớp!
+          </p>
+
+          <div class="rules-box">
+            <div class="rule-item">
+              <span class="rule-badge cyan">Phần I</span>
+              <span>6 câu Trắc nghiệm 4 lựa chọn (Sai phạt <strong>+3.00s</strong>)</span>
+            </div>
+            <div class="rule-item">
+              <span class="rule-badge purple">Phần II</span>
+              <span>1 câu Đúng/Sai gồm 4 ý a, b, c, d (Mỗi ý sai phạt <strong>+2.00s</strong>)</span>
+            </div>
+          </div>
+
+          <form id="joinForm" class="join-form">
+            <div class="input-group">
+              <label for="studentName">Họ và tên học sinh</label>
+              <input
+                type="text"
+                id="studentName"
+                placeholder="Ví dụ: Nguyễn Hoàng Khải"
+                maxlength="40"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <div class="input-group">
+              <label for="studentClass">Lớp / Nhóm</label>
+              <input
+                type="text"
+                id="studentClass"
+                placeholder="Ví dụ: 12A1"
+                maxlength="20"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">
+              Bắt đầu làm bài ngay
+            </button>
+          </form>
+
+          <button id="btnViewBoardQuick" type="button" class="btn btn-ghost btn-full">
+            Xem Bảng Xếp Hạng hiện tại
+          </button>
+        </div>
+
+        <!-- Step 2: Quiz Screen -->
+        <div id="studentQuizCard" class="card glass-card hidden">
+          <div class="quiz-hud">
+            <div class="hud-left">
+              <span id="hudProgress" class="hud-pill">Câu 1 / 7</span>
+              <span id="hudPart" class="hud-part">Phần I • Trắc nghiệm</span>
+            </div>
+            <div class="hud-timer" id="hudTimer">00.00s</div>
+          </div>
+
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill" style="width: 14.28%"></div>
+          </div>
+
+          <div id="penaltyToast" class="penalty-toast hidden">+3.00s phạt thời gian!</div>
+
+          <div class="question-box">
+            <h3 id="questionTitle" class="question-text"></h3>
+            <div id="questionCode" class="code-snippet hidden"></div>
+          </div>
+
+          <!-- Multiple Choice Options (Q1 - Q6) -->
+          <div id="mcqOptions" class="options-grid"></div>
+
+          <!-- True/False Sub-questions (Q7) -->
+          <div id="tfContainer" class="tf-list hidden"></div>
+
+          <div id="feedbackBanner" class="feedback-banner hidden"></div>
+
+          <div class="quiz-footer">
+            <button id="btnSubmitTF" type="button" class="btn btn-primary btn-full hidden">
+              Xác nhận đáp án Câu 7
+            </button>
+            <button id="btnNextQuestion" type="button" class="btn btn-accent btn-full hidden">
+              Câu tiếp theo →
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Result & Leaderboard Screen -->
+        <div id="studentResultCard" class="card glass-card hidden">
+          <div id="personalResultBox" class="result-summary">
+            <div class="pill-tag success">HOÀN THÀNH THỬ THÁCH</div>
+            <h2 id="resStudentName" class="result-name">---</h2>
+            <div class="stats-row">
+              <div class="stat-box">
+                <span class="stat-label">Tổng thời gian</span>
+                <strong id="resTotalTime" class="stat-value cyan">00.00s</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Độ chính xác</span>
+                <strong id="resAccuracy" class="stat-value purple">0/10 ý</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Thời gian phạt</span>
+                <strong id="resPenalty" class="stat-value warn">+0.00s</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="leaderboard-header">
+            <h3>🏆 Bảng Xếp Hạng Nhanh Nhất</h3>
+            <span id="totalPlayersBadge" class="badge-count">0 lượt chơi</span>
+          </div>
+
+          <div id="podiumContainer" class="podium-grid"></div>
+          <div id="leaderboardList" class="lb-list"></div>
+
+          <div class="result-actions">
+            <button id="btnPlayAgain" type="button" class="btn btn-primary btn-full">
+              Chơi lại lượt mới
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW: TEACHER & QR ================= -->
+      <section id="viewTeacher" class="view-section hidden">
+        <div class="teacher-grid">
+          <!-- QR Code Card -->
+          <div class="card glass-card qr-panel">
+            <div class="pill-tag">MÃ QR VÀO TRÒ CHƠI</div>
+            <h3>Quét mã để tham gia ngay</h3>
+            <p class="muted-text">
+              Học sinh dùng Camera mặc định trên <strong>Android</strong> hoặc <strong>iPhone/iPad</strong> để quét mã bên dưới.
+            </p>
+
+            <div class="qr-wrapper">
+              <div id="qrcodeBox"></div>
+            </div>
+
+            <div class="url-input-group">
+              <label for="customGameUrl">Đường dẫn website trò chơi (HTTPS):</label>
+              <div class="url-row">
+                <input type="url" id="customGameUrl" placeholder="https://..." />
+                <button id="btnUpdateQr" type="button" class="btn btn-secondary">Tạo QR</button>
+              </div>
+              <small class="hint-text">
+                * Mẹo: Khi đưa web lên Netlify, GitHub Pages hoặc Vercel, link sẽ tự động cập nhật.
+              </small>
+            </div>
+
+            <div class="qr-actions">
+              <button id="btnDownloadQr" type="button" class="btn btn-primary">
+                Tải ảnh mã QR (.PNG)
+              </button>
+              <button id="btnCopyUrl" type="button" class="btn btn-ghost">
+                Sao chép Link
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Teacher Leaderboard Card -->
+          <div class="card glass-card teacher-lb-panel">
+            <div class="leaderboard-header">
+              <div>
+                <div class="pill-tag purple">THEO DÕI TRỰC TIẾP</div>
+                <h3>Bảng Vàng Tốc Độ Lớp Học</h3>
+              </div>
+              <button id="btnClearBoard" type="button" class="btn btn-danger-outline">
+                Xóa bảng điểm
+              </button>
+            </div>
+
+            <div id="teacherPodium" class="podium-grid"></div>
+            <div id="teacherLbList" class="lb-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Tệp JavaScript riêng -->
+  <script src="script.js"></script>
+</body>
+</html>
